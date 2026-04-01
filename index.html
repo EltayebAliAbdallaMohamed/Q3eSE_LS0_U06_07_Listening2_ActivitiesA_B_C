@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Template</title>
+  <style>
+    /* Your original CSS unchanged */
+    body {
+      font-family: sans-serif;
+      font-size: larger;
+      font-weight: bold;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      padding: 1em;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    #speak {
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+    main {
+      max-width: 600px;
+      background: white;
+      padding: 1.5em;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    button {
+      background: none;
+      border: 2px solid #0078d4;
+      color: #0078d4;
+      font-size: 20px;
+      margin: 5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: #0078d4;
+      color: white;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    input[type="number"] {
+      font-size: 14px;
+      width: 60px;
+      margin-right: 10px;
+      text-align: center;
+    }
+
+    #keyWords {
+      text-align: center;
+      color: #0078d4;
+      font-size: 1.3em;
+      margin-bottom: 10px;
+    }
+
+    #english {
+      color: #444;
+    }
+
+    #q {
+      background: #0078d4;
+      color: white;
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .controls {
+      margin-top: 1em;
+      text-align: center;
+    }
+
+    details {
+      margin-top: 0.5em;
+    }
+
+    small {
+      color: #777;
+      font-weight: normal;
+    }
+
+    footer {
+      margin-top: auto;
+      text-align: center;
+      padding: 1em 0;
+      font-size: 0.9em;
+      color: #555;
+    }
+
+    footer span {
+      color: #0078d4;
+      font-weight: bold;
+    }
+
+    section.general.info,
+    section.activity {
+      width: 100%;
+      max-width: 600px;
+      box-sizing: border-box;
+    }
+
+    section.general.info details,
+    section.activity details {
+      display: block;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 10px;
+      background: white;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      margin: 0.5em 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9em;
+    }
+
+    th, td {
+      border: 1px solid #333;
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #f2f2f2;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+    #arabic{
+      direction: rtl;
+      text-align: right;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 0.6em;
+      }
+      #q { font-size: 0.9em; }
+      button { font-size: 18px; padding: 4px 8px; }
+    }
+    #objectives{
+      color: red;
+    }
+    #questionBasedOnAudio{
+      color: blue;
+      text-align: left;
+    }
+    main {
+      overflow-y: auto;
+    }
+    #questionBasedOnAudio li,
+      #answer li {
+    margin-bottom: 0.8em;
+    }
+    #questionBasedOnAudio ol { padding-left: 1em; }
+    .tts-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap; /* keeps it mobile-friendly */
+    }
+  </style>
+</head>
+
+<body role="document">
+
+  <!-- Added role="main" -->
+  <main role="main" aria-label="Lesson player interface">
+
+    <p id="speaker" aria-label="Speaker name"></p>
+    <p id="q" aria-live="polite"></p>
+    <p id="keyWords" aria-label="Keywords"></p>
+
+    <details id="definition" aria-label="Definition section">
+      <summary aria-label="Show or hide definition">Definition</summary>
+      <p id="def"></p>
+    </details>
+
+    <details id="illustrations" style="display:none;" aria-label="Illustration section">
+      <summary aria-label="Show or hide illustration">Illustration</summary>
+      <img id="image" alt="Related illustration" width="200" height="200" style="display:none;">
+    </details>
+
+    <details id="englishDetails" aria-label="English explanation">
+      <summary aria-label="Show or hide English explanation">English:</summary>
+      <p id="english"></p>
+    </details>
+
+    <details id="arabicDetails" aria-label="Arabic explanation">
+      <summary aria-label="Show or hide Arabic explanation">Arabic:</summary>
+      <p id="arabic"></p>
+    </details>
+
+    <p id="refer_to_container"><strong>Refer to:</strong> <span id="refer_to"></span></p>
+    <p id="back_to_container"><strong>Back to:</strong> <span id="back_to"></span></p>
+
+    <!-- ARIA enhancement -->
+    <audio id="audio" controls aria-label="Audio player">
+      <source src="" type="audio/mp3" />
+      Your browser does not support the audio element.
+    </audio>
+
+    <hr>
+
+    <div class="controls" role="group" aria-label="Navigation controls">
+
+      <input 
+        type="number" 
+        id="audioIndex" 
+        min="1" 
+        placeholder="#" 
+        aria-label="Enter clip number"
+      />
+
+      <button id="search" aria-label="Search for audio by number">&#128269;</button>
+
+      <button id="prev" aria-label="Previous audio clip">&#9664;</button>
+      <button id="next" aria-label="Next audio clip">&#9654;</button>
+
+      <label aria-label="Autoplay next audio">
+        <input type="checkbox" id="autoPlay" unchecked aria-checked="false" />
+        Auto play next audio clip
+      </label>
+
+      <div id="questionBasedOnAudio"></div>
+    </div>
+
+    <details aria-label="Text-to-speech options">
+      <summary aria-label="Show or hide text-to-speech controls">TTS</summary>
+
+      <div class="tts-buttons" role="group" aria-label="TTS controls">
+        <button id="speak" aria-label="Text to speech: read all text">TTS-All text</button>
+        <button id="stop" aria-label="Stop text to speech">Stop TTS</button>
+        <button id="speakSelection" aria-label="Text to speech: read selected text">TTS-Selected</button>
+      </div>
+    </details>
+     
+    <div>
+      <details id="answerDetails" aria-label="Answer section">
+        <summary aria-label="Show or hide answer">Answer</summary>
+        <div id="answer"></div>
+      </details>
+    </div>
+
+    <hr>
+
+    <small aria-label="Tip: Use arrow keys">💡 Tip: Use ← / → to navigate.</small>
+  </main>
+
+  <footer role="contentinfo">
+    <p>Created by <span>Eltayeb Mohamed</span> | <span>© 2025 Eltayeb Mohamed</span>. All rights reserved.</p>
+  </footer>
+
+  <!-- JS Unchanged except ARIA support integrated where appropriate -->
+  <script>
+    const utterance = new SpeechSynthesisUtterance();
+    let currentAudioIndex = 0;
+
+    const Sentences = [
+      /* your entire array unchanged */
+
+      //1
+            {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Hi, everyone!`,
+        arabic: `مرحباً، الجميع!`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Hi, everyone.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //2
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `you’re listening to Health Corner`,
+        arabic: `أنت تستمع إلى زاوية الصحة`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `you’re listening to Health Corner.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //3
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `I’m Gina.`,
+        arabic: `أنا جينا.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `I’m Gina.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //4
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `and my guest is nutrition expert Tran Pham.`,
+        arabic: `وضيفي اليوم هو خبير التغذية تران فام.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `and my guest is nutrition expert Tran Pham.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //5
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `and my guest is nutrition expert.`,
+        arabic: `وضيفي اليوم هو خبير التغذية.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `and my guest is nutrition expert.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //6G
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Tran Pham.`,
+        arabic: `ترون فام.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Tran Pham.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //7
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Today we’re talking about vitamin supplements.`,
+        arabic: `نحن نتحدث اليوم عن المكملات الغذائية.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Today we’re talking about vitamin supplements.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //8
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Thanks for joining us, Tran.`,
+        arabic: `شكراً لك على انضمامك، تران.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Thanks for joining us, Tran.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //9
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Thanks, Gina.`,
+        arabic: `شكراً، جينا.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Thanks, Gina.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //10
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `I’m happy to be here.`,
+        arabic: `أنا سعيد بأنني هنا.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `I’m happy to be here.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //11
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `So, Tran.`,
+        arabic: `إذن، تران.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `So, Tran.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //12
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Do you really need to take supplements to be healthy?`,
+        arabic: `هل تحتاج فعلاً إلى تناول المكملات الغذائية لتكون صحي؟`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `do you really need to take supplements to be healthy.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Do you really need to take supplements?`,
+        arabic: `هل تحتاج فعلاً إلى تناول المكملات الغذائية  `,
+        refer_to: ``,
+        back_to: ``,
+        audio: `do you really need to take supplements.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `be healthy?`,
+        arabic: ` لتكون صحي؟`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `to be healthy.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+
+
+      //13
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Well, it depends on your diet.`,
+        arabic: `حسنًا، يعتمد ذلك على نظامك الغذائي.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Well, it depends on your diet.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //14
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Well`,
+        arabic: `حسنًا`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Well.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //15
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `It depends on your diet.`,
+        arabic: `يعتمد ذلك على نظامك الغذائي.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `it depends on your diet.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //16
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `If you have a balanced diet,`,
+        arabic: `إذا كنت تتناول نظامًا غذائيًا متوازنًا`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `If you have a balanced diet.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //17
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `you probably don’t need to take supplements.`,
+        arabic: `ربما لا تحتاج إلى تناول المكملات الغذائية.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `you probably don’t need to take supplements.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //18
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `You can get all the vitamins that you need from the food you eat.`,
+        arabic: `يمكنك الحصول على جميع فيتامينات التي تحتاجها من الطعام الذي تأكله.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `You can get all the vitamins that you need from the food you eat.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //19
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `You can get all the vitamins that you need.`,
+        arabic: `يمكنك الحصول على جميع فيتامينات التي تحتاجها.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `You can get all the vitamins that you need.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //20
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `from the food you eat`,
+        arabic: `من الطعام الذي تأكله`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `from the food you eat.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //21
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `I see`,
+        arabic: `أنا أفهم.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `I see.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //22
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `And what does a balanced diet include?`,
+        arabic: `وما الذي يشمله النظام الغذائي المتوازن؟`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `And what does a balanced diet include.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //23
+       {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `That’s a good question `,
+        arabic: `هذا سؤال جيد`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `That’s a good question.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //24
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Of course, it includes fruits and vegetables.`,
+        arabic: `بالطبع، يشملها الفواكه والخضروات.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Of course, it includes fruits and vegetables.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //25
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Of course`,
+        arabic: `بالطبع.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Of course.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //26
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Of course, it includes`,
+        arabic: `بالطبع، يشمل`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Of course, it includes.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `fruits and vegetables`,
+        arabic: `الفواكه والخضروات`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `fruits and vegetables.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //27
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `it includes fruits and vegetables`,
+        arabic: `يشملها الفواكه والخضروات`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `it includes fruits and vegetables.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //28
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Well`,
+        arabic: `حسنًا`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `well 2.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //29
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `it also includes foods like whole-grain  cereals and oily  fish.`,
+        arabic: `يشمل أيضًا الأطعمة مثل الحبوب الكاملة والأسماك الدهنية.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `it also includes foods like whole-grain  cereals and oily  fish.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //30
+      
+      //31
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `it also includes foods like`,
+        arabic: `يشمل أيضًا الأطعمة مثل`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `it also includes foods like.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //32
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `whole-grain  cereals and oily  fish`,
+        arabic: `الحبوب الكاملة والأسماك الدهنية    `,
+        refer_to: ``,
+        back_to: ``,
+        audio: `whole-grain  cereals and oily  fish, like tuna or salmon.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //33
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `like tuna or salmon.`,
+        arabic: `مثل السلمون أو التونة.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `like tuna or salmon.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //34
+       {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `I see.`,
+        arabic: `أنا أفهم.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `I see 2.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //35
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `What about supplements?`,
+        arabic: `ماذا عن المكملات الغذائية؟`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `What about supplements.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //36
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `What about?`,
+        arabic: `ماذا عن؟`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `What about.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //37
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `supplements?`,
+        arabic: `المكملات الغذائية؟`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `supplements.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //38
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Do you take any supplements, Tran?`,
+        arabic: `هل تتناول أي مكملات غذائية، تران؟`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Do you take any supplements, Tran.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //39
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `No, I don’t.`,
+        arabic: `لا، لا أتناول أي مكملات غذائية.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `No, I don’t.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //40
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `But I always eat a lot of fruits and vegetables.`,
+        arabic: `لكنني أتناول الكثير من الفواكه والخضروات.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `But I always eat a lot of fruits and vegetables.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //41
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `and I have oily fish two or three times a week.`,
+        arabic: `وأنا أتناول الأسماك الدهنية مرتين أو ثلاث مرات في الأسبوع.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `and I have oily fish two or three times a week.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //42
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `I also never eat junk food.`,
+        arabic: `ولا أتناول طعاماً متوترًا.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `I also never eat junk food.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //43
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Wow.`,
+        arabic: `واو.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `wow.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //44
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `do you exercise, too?`,
+        arabic: `هل تمارس الرياضة، أيضا؟`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `do you exercise, too.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //45
+       {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Yes. `,
+        arabic: `نعم. `,
+        refer_to: ``,
+        back_to: ``,
+        audio: `yes.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //46
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `I exercise every day.`,
+        arabic: `أمارس الرياضة كل يوم.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `I exercise every day.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //47
+      {
+        speaker: `Tran:`,
+        keyWord: ``,
+        definition: ``,
+        english: `How about you, Gina?`,
+        arabic: `ماذا عنك، جينا؟`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `How about you, Gina.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //48
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `I exercise twice a week, but I don’t have a very balanced diet.`,
+        arabic: `أمارس الرياضة مرتين في الأسبوع، لكنني لا أملك نظامًا غذائيًا متوازنًا.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `I exercise twice a week, but I don’t have a very balanced diet.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //49
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `I exercise twice a week.`,
+        arabic: `أمارس الرياضة مرتين في الأسبوع.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `I exercise twice a week.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //50
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `but I don’t have a very balanced diet.`,
+        arabic: `لكنني لا أملك نظامًا غذائيًا متوازنًا.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `but I don’t have a very balanced diet.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //51
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `I have vegetables about once a week.`,
+        arabic: `أتناول الخضروات حوالي مرة واحدة في الأسبوع.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `I have vegetables about once a week.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //52
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `I take vitamins every day, but I should probably start eating better.`,
+        arabic: `أتناول الفيتامينات كل يوم، لكن يجب أن أبدأ في تناول طعام أفضل.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `I take vitamins every day, but I should probably start eating better.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //53
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `I take vitamins every day.`,
+        arabic: `أتناول الفيتامينات كل يوم.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `I take vitamins every day.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //54
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `but I should probably start eating better.`,
+        arabic: `لكن يجب أن أبدأ في تناول طعام أفضل.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `but I should probably start eating better.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //55
+
+
+      {
+        speaker: `Gina:`,
+        keyWord: ``,
+        definition: ``,
+        english: `Yes, I think that’s a good idea.`,
+        arabic: `نعم، أعتقد أن هذا فكرة جيدة.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Yes, I think that’s a good idea.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //56
+       {
+        speaker: `Gina: `,
+        keyWord: ``,
+        definition: ``,
+        english: `Well, I had pizza for lunch today.`,
+        arabic: `حسنًا، لقد تناولت البيتزا على الغداء اليوم.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Well, I had pizza for lunch today.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //57
+      {
+        speaker: `Gina: `,
+        keyWord: ``,
+        definition: ``,
+        english: `I can start eating a balanced diet tomorrow.`,
+        arabic: `يمكنني أن أبدأ في تناول نظام غذائي متوازن غدًا.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `I can start eating a balanced diet tomorrow.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //58
+      {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: `OK.`,
+        arabic: `حسناً.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `OK.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //59
+      {
+        speaker: `Gina: `,
+        keyWord: ``,
+        definition: ``,
+        english: `Do a lot of people take vitamin supplements?`,
+        arabic: `هل كثير من الناس يتناولون مكملات الفيتامينات؟`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Do a lot of people take vitamin supplements.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //60
+      {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: `Yes, they do.`,
+        arabic: `نعم، كذلك.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Yes, they do.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //61
+      {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: `People take more supplements now than they did in the past.`,
+        arabic: `الناس يتناولون مكملات أكثر الآن مما كانوا يتناولون في الماضي.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `People take more supplements now than they did in the past.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //62
+      {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: `People take more supplements now.`,
+        arabic: `الناس يتناولون مكملات أكثر الآن.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `People take more supplements now.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //63
+      {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: `than they did in the past.`,
+        arabic: ` مما كانوا يتناولون في الماضي.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `than they did in the past.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //64
+      {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: `and the number grows every year.`,
+        arabic: `والعدد يزداد كل عام.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `and the number grows every year.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //65
+      {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: `Right now, about 70 percent of Americans take some kind of supplement.`,
+        arabic: `الآن، حوالي 70% من الأمريكيين يتناولون نوعًا ما من المكملات.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Right now, about 70 percent of Americans take some kind of supplement.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: `Right now`,
+        arabic: `الآن`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `right now.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+
+      {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: `about 70 percent of Americans take some kind of supplement.`,
+        arabic: `الآن، حوالي 70% من الأمريكيين يتناولون نوعًا ما من المكملات.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `about 70 percent of Americans take some kind of supplement.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //66 about 70 percent of Americans take some kind of supplement
+      
+      //68
+      {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: `Wow, that’s a lot.`,
+        arabic: `واو، هذا الكثير.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Wow, that’s a lot.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //69
+      {
+        speaker: `Gina: `,
+        keyWord: ``,
+        definition: ``,
+        english: `Why do you think so many people take vitamin pills?`,
+        arabic: `لماذا تعتقد أن الكثير من الناس يتناولون حبات فيتامين؟`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Why do you think so many people take vitamin pills.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //70
+      {
+        speaker: ``,
+        keyWord: ``,
+        definition: ``,
+        english: `Well, one reason is that people want to have control of their health.`,
+        arabic: `حسنًا،  أحد الأسباب هو أن الناس يريدون أن يكون لديهم سيطرة على صحتهم. `,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Well, one reason is that people want to have control of their health.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //71
+      {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: `one reason is that`,
+        arabic: `أحد الأسباب هو أن`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `one reason is that.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //72
+      {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: `people want to have control of their health`,
+        arabic: `الناس يريدون السيطرة على صحتهم`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `people want to have control of their health.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //73
+     
+      //76
+      
+      // people want to have control of their health
+     
+      {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: `Taking supplements makes people feel like they’re doing something good for their health.`,
+        arabic: `أخذ المكملات يجعل الناس يشعرون بأنهم يقومون بشيء جيد لصحتهم`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Taking supplements makes people feel like they’re doing something good for their health, even if they don’t always eat healthy foods.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      //77 chunk one reason is that
+       {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: `Taking supplements makes people feel like they’re doing something.`,
+        arabic: ` تناول المكملات يجعل الناس يشعرون وكأنهم يفعلون شيئًا`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `Taking supplements makes people feel like they’re doing something.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: `good for their health.`,
+        arabic: ` جيد لصحتهم`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `good for their health.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+
+      
+      //78 Taking supplements makes people feel like they’re doing something
+       {
+        speaker: `Tran: `,
+        keyWord: ``,
+        definition: ``,
+        english: ` even if they don’t always eat healthy foods.`,
+        arabic: ` حتى إذا لم يكونوا يأكلون أطعمة صحية دائما.`,
+        refer_to: ``,
+        back_to: ``,
+        audio: `even if they don’t always eat healthy foods.mp3`,
+        audioQuestion: ``,
+        answer: ``,
+        Image:``
+      },
+      
+    ];
+
+    const speakSelectionBtn = document.getElementById("speakSelection");
+    const speakBtn = document.getElementById("speak");
+    const stopBtn = document.getElementById("stop");
+
+    const q = document.getElementById("q");
+    const refer_to = document.getElementById("refer_to");
+    const back_to = document.getElementById("back_to");
+    const speaker = document.getElementById("speaker");
+    const keyWords = document.getElementById("keyWords");
+    const def = document.getElementById("def");
+    const english = document.getElementById("english");
+    const arabic = document.getElementById("arabic");
+    const audio = document.getElementById("audio");
+    const image = document.getElementById("image");
+    const illustrationDetails = document.getElementById("illustrations");
+    const questionBasedOnAudio = document.getElementById("questionBasedOnAudio");
+    const audioIndexInput = document.getElementById("audioIndex");
+    const autoPlayCheckbox = document.getElementById("autoPlay");
+
+    const definitionDetails = document.getElementById("definition");
+    const englishDetails = document.getElementById("englishDetails");
+    const arabicDetails = document.getElementById("arabicDetails");
+    const answer = document.getElementById("answer");
+    const answerDetails = document.getElementById("answerDetails");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+
+    speakBtn.addEventListener("click", () => {
+        const s = Sentences[currentAudioIndex];
+        if (s.english?.trim()) {
+            const cleanedText = s.english.replace(/<br\s*\/?>/gi, ' '); 
+            utterance.text = cleanedText;  
+            speechSynthesis.cancel();      
+            speechSynthesis.speak(utterance);
+        }
+    });
+
+    speakSelectionBtn.addEventListener("click", () => {
+      const selectedText = window.getSelection().toString().trim();
+      if (!selectedText) return;
+      utterance.text = selectedText;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utterance);
+    });
+
+    stopBtn.addEventListener("click", () => {
+      speechSynthesis.cancel();
+    });
+
+    function updateButtonState() {
+      prevBtn.disabled = currentAudioIndex === 0;
+      nextBtn.disabled = currentAudioIndex === Sentences.length - 1;
+    }
+
+    function displayData() {
+      const s = Sentences[currentAudioIndex];
+
+      q.textContent = `${currentAudioIndex + 1}/${Sentences.length}`;
+
+      refer_to.textContent = s.refer_to || "";
+      back_to.textContent = s.back_to || "";
+
+      const referToContainer = document.getElementById("refer_to_container");
+      const backToContainer = document.getElementById("back_to_container");
+
+      referToContainer.style.display = s.refer_to?.trim() ? "block" : "none";
+      backToContainer.style.display = s.back_to?.trim() ? "block" : "none";
+
+      keyWords.innerHTML = s.keyWord || "";
+      speaker.innerHTML = s.speaker || "";
+      def.innerHTML = s.definition || "";
+      english.innerHTML = s.english || "";
+      arabic.innerHTML = s.arabic || "";
+      audio.src = s.audio || "";
+      answer.innerHTML = s.answer || "";
+
+      questionBasedOnAudio.innerHTML = s.audioQuestion?.trim()
+        ? `<details aria-label="Audio question"><summary>Question</summary>${s.audioQuestion}</details>`
+        : "";
+
+      answerDetails.style.display = s.answer?.trim() ? "block" : "none";
+      definitionDetails.style.display = s.definition?.trim() ? "block" : "none";
+      englishDetails.style.display = s.english?.trim() ? "block" : "none";
+      arabicDetails.style.display = s.arabic?.trim() ? "block" : "none";
+
+      if (s.Image && s.Image.trim() !== "" && s.Image !== ".jpg") {
+        image.src = s.Image;
+        image.style.display = "block";
+        illustrationDetails.style.display = "block";
+      } else {
+        image.removeAttribute("src");
+        image.style.display = "none";
+        illustrationDetails.style.display = "none";
+      }
+
+      updateButtonState();
+    }
+
+    function resetDetails() {
+      definitionDetails.open = false;
+      englishDetails.open = false
+      arabicDetails.open = false;
+      answerDetails.open = false;
+    }
+
+    function nextSentence() {
+      if (currentAudioIndex < Sentences.length - 1) {
+        currentAudioIndex++;
+        displayData();
+        resetDetails();
+        if (autoPlayCheckbox.checked) audio.play().catch(() => {});
+      }
+    }
+
+    function prevSentence() {
+      if (currentAudioIndex > 0) {
+        currentAudioIndex--;
+        displayData();
+        resetDetails();
+        if (autoPlayCheckbox.checked) audio.play().catch(() => {});
+      }
+    }
+
+    nextBtn.addEventListener("click", nextSentence);
+    prevBtn.addEventListener("click", prevSentence);
+
+    document.getElementById("search").addEventListener("click", () => {
+      const index = parseInt(audioIndexInput.value, 10) - 1;
+      if (index >= 0 && index < Sentences.length) {
+        currentAudioIndex = index;
+        displayData();
+      } else {
+        alert(`Enter a number between 1 and ${Sentences.length}`);
+      }
+    });
+
+    audioIndexInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") document.getElementById("search").click();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") nextSentence();
+      if (e.key === "ArrowLeft") prevSentence();
+    });
+
+    displayData();
+  </script>
+</body>
+</html>
